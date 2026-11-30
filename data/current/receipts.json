@@ -6,32 +6,32 @@
   },
   "leagues": {
     "url": "https://prod.comp.smoba.qq.com/leaguesite/leagues/open",
-    "sha256": "c90376c25ca8dc52e7122f8173d9622b663f632dc2dd97c92e31932ad28b0868",
+    "sha256": "5058a93cc0f0f35aa836843591e9ed2576b89fc8bc1b7700ddeeba8b086cf4c9",
     "method": "GET"
   },
   "arena": {
     "url": "https://prod.comp.smoba.qq.com/leaguesite/league/hero/settle_list/open?league_id=20260004",
-    "sha256": "ac2f31ce85c1a1b98f13df1c52cddf782db253170a953500bf32cf241f14ce21",
+    "sha256": "08eefe003113a8cdc3ed73af6ee1801a811467d0cc0981482d9188212238458c",
     "method": "GET"
   },
   "daily_info": {
     "url": "https://api.91m.top/hero/app?type=getAppInfo&gameType=wzry",
-    "sha256": "14efc6bb9c313748c04e808512340144c73a3ffa1ed1d817b2257db840fee4fc",
+    "sha256": "f12991b48774781608e910cf84ca8dbefedd2615eaf0857327b4b8025dbadf4b",
     "method": "POST"
   },
   "daily_0": {
     "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=0&gameType=wzry",
-    "sha256": "7fcef91b7d00544232ee68134098966a5ee7685c14620e7c0040a56b4a93dfdf",
+    "sha256": "48ddff982889761459bed6d34bc8a13f130e18ad2dc8edf2127b9ce378797765",
     "method": "POST"
   },
   "daily_3": {
     "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=3&gameType=wzry",
-    "sha256": "1edd56ac4eee805b77ffa2152ff4ff02fe418d7314bff64181005c5210ada58e",
+    "sha256": "ed055d1639bd0d8a164b9f2424a28f9d5fa8976b4ec9710ed00f93d02b57100d",
     "method": "POST"
   },
   "daily_4": {
     "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=4&gameType=wzry",
-    "sha256": "87f1d27aced975bc9cc774f093f2f6c01d4421a879e3a7fde76862fcd7d88b88",
+    "sha256": "e9e53ac573e92681d2795019e11864dede4192436991a2dcf4b734b328656e52",
     "method": "POST"
   },
   "daily_5": {
@@ -41,7 +41,7 @@
   },
   "bp_version": {
     "url": "https://api.github.com/repos/Fire-Phoenixs/kpl-bp-dataset/commits/main",
-    "sha256": "3540d0235ca8f8bbbdf6ec2f2549baa13848d4417a0a28960dfc6fa942ac001f",
+    "sha256": "b66bc03a7089576ea98d4093c11d0f3023faf11b5273194ea7fe184169123acb",
     "method": "GET"
   },
   "bp_stats": {
