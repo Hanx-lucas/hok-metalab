@@ -48,3 +48,24 @@
   --dashboard-background: light-dark(color-mix(in srgb, var(--background) 98.6%, var(--text)), var(--background));
 }
 
+
+:root:not([data-app-theme]),
+:root[data-app-theme="original"] {
+  color-scheme: dark;
+  --background: #0e2023;
+  --surface: #152c2f;
+  --surface-raised: #1b3538;
+  --muted: #293e40;
+  --control-hover: #253f42;
+  --text: #f5ead7;
+  --secondary: #c1c7bc;
+  --border: #354c4d;
+  --border-strong: #607370;
+  --chart-1: #efbc7d;
+  --chart-2: #ed9681;
+  --chart-3: #83c9b9;
+  --data-app-chrome-background: #0d2023;
+  --dashboard-background: #0e2023;
+  --card-radius: 4px;
+  --data-card-radius: 4px;
+}

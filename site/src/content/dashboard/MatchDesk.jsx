@@ -1,8 +1,8 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {DataComponent, Dialog, EvidenceChart, ChartTooltip, useDataApp, useDashboardTabs} from '../../data-app-public.jsx';
-import art from '../assets/hero-art/splash-531.webp';
 import portraits from '../assets/hero-art/portraits.json';
 import './matchdesk.css';
+import {NightGate, ScoreStrip, useNightMotion} from './NightGate.jsx';
 
 const tabs = [{id:'overall', label:'综合强度'}, {id:'arena', label:'赛事强度'}, {id:'rank', label:'日常游戏强度'}];
 const lanes = ['全部分路','对抗路','打野','中路','发育路','游走'];
@@ -73,8 +73,7 @@ function Scene({title,row,arena=false}) {
     </dl>{row?.reason&&<p>{row.reason}</p>}</section>;
 }
 
-function ArchiveChart({feed}) {
-  const [year,setYear] = useState('全部年份');
+function ArchiveChart({feed,year,setYear}) {
   const years = [...new Set(feed.bpEvents.map(r=>String(r.year)))].sort().reverse();
   const events = feed.bpEvents.filter(r=>year==='全部年份'||String(r.year)===year);
   const games=total(events,'games'), complete=total(events,'complete'), blue=total(events,'blue');
@@ -100,6 +99,10 @@ export function DashboardContent(){
 }
 function MatchDesk({initial}) {
   const [feed,fallback]=useEdition(initial);
+  const {exploreDashboard}=useDataApp();
+  const motion=useNightMotion();
+  const [chosenYear,setArchiveYear]=useState(null);
+  const archiveYear=chosenYear ?? String(Math.max(...feed.bpEvents.map(event=>event.year)));
   const {activeTabId}=useDashboardTabs(tabs);
   const tab=tabs.some(t=>t.id===activeTabId)?activeTabId:'overall';
   const [segment,setSegment]=useState('全分段'),[lane,setLane]=useState(lanes[0]);
@@ -109,8 +112,7 @@ function MatchDesk({initial}) {
   const filtered=rows.filter(r=>(lane===lanes[0]||r.lanes.includes(lane))&&
     (tab!=='overall'||!paired||r.paired)&&(!term.trim()||r.name.includes(term.trim())||String(r.id).includes(term.trim())));
   const focus=rows.find(r=>r.id===selected);
-  const rated=rows.filter(r=>r.score!=null);
-  const leader=rated[0];
+  const leaders=filtered.filter(r=>r.score!=null).slice(0,5);
   const sensitivity=useMemo(()=>selected==null?[]:[55,65,75].map(w=>({
     weight:w,rank:makeBoard(feed,tab,segment,w/100).find(r=>r.id===selected)?.rank
   })),[selected,feed,tab,segment]);
@@ -118,19 +120,19 @@ function MatchDesk({initial}) {
   const historical='./archive.html?view=1&tab='+tab;
   useEffect(()=>{setLimit(10);setSelected(null)},[tab,lane,term,paired,segment]);
   return <article className="matchdesk">
-    <header className="md-hero"><img className="md-poster" src={art} alt="镜 · 铸镜之刃"/>
-      <div className="md-hero-content"><div className="md-wordmark"><i/> HOK <b>METALAB</b></div>
-      <h1>峡谷研究台<span>王者荣耀 · 英雄数据</span></h1>
-      <p>{feed.event.replace('年',' ')} <span>×</span> {feed.day} 排位公告</p>
-      <div className="md-hero-actions"><a href="#current-ranking">查看本期榜单 ↓</a><a href={historical}>历史模型实验室 ↗</a></div></div>
-      {leader&&<button className="md-leader" onClick={()=>setSelected(leader.id)} aria-label={'查看榜首'+leader.name}>
-        <small>{tabs.find(t=>t.id===tab)?.label} · 榜首</small><span><Face hero={leader}/><strong>{leader.name}</strong><b>{fmt(leader.score)}</b></span><small>{leader.basis}　↗</small></button>}
-      <div className="md-art-credit">镜 <span>/</span> 铸镜之刃</div></header>
-    <div className="md-ticker" data-reviewed-rows><div><b>{feed.heroes.length}</b><span>目录英雄</span></div><div><b>{rated.length}</b><span>本榜已评分</span></div><div><b>{feed.bpEvents.length}</b><span>档案赛事</span></div><a href="#bp-history">历届禁选档案 ↓</a></div>
+    <NightGate feed={feed} year={archiveYear} onYear={setArchiveYear} motion={motion}/>
+    <section className="ng-ribbon" aria-label="本期英雄快报"><div className="ng-ribbon-head">
+      <h2>{tab==='overall'?segment+'综合榜':title}</h2>
+      <div className="ng-switch" aria-label="切换榜单">{tabs.map((t,i)=><button type="button" key={t.id} aria-pressed={tab===t.id} onClick={()=>exploreDashboard(t.id)}>{['综合','赛事','日常'][i]}</button>)}</div>
+      {tab!=='arena'&&<Field label="排位分段" options={segments} value={segment} onChange={setSegment}/>}
+      <Field label="推荐分路" options={lanes} value={lane} onChange={setLane}/>
+      <a href="#current-ranking">完整排名 ↓</a>
+    </div><DataComponent id={'current-leaders-'+tab} queryId="edition" kind="custom" title="本期英雄前五" displayRows={leaders} sourceRows={filtered} showHeading={false} showActions={false}>
+      <ScoreStrip rows={leaders} onHero={setSelected} Face={Face} motion={motion}/>
+    </DataComponent></section>
     {fallback&&<p role="status" className="md-source">更新文件未能载入，当前显示随站发布的 {feed.day} 版本。</p>}
     <section id="current-ranking" className="md-board"><div className="md-section-head"><div><span className="md-kicker">HERO RANKINGS</span><h2>{title}</h2></div><a href="./reports/index.html?view=1">赛事研究报告 ↗</a></div>
-    <div className="md-filters">{tab!=='arena'&&<Field label="排位分段" options={segments} value={segment} onChange={setSegment}/>}
-    <Field label="推荐分路" options={lanes} value={lane} onChange={setLane}/>
+    <div className="md-filters">
     <label className="md-field md-search"><span>查找英雄</span><input type="search" placeholder="英雄名或 ID" value={term} onChange={e=>setTerm(e.target.value)}/></label>
     {tab==='overall'&&<label className="md-check"><input type="checkbox" checked={paired} onChange={e=>setPaired(e.target.checked)}/>仅看双场景</label>}</div>
     <div className="md-view-controls" aria-label="榜单视图"><button aria-pressed={mode==='list'} onClick={()=>setMode('list')}>排名明细</button><button aria-pressed={mode==='chart'} onClick={()=>setMode('chart')}>因子分布</button></div>
@@ -155,12 +157,12 @@ function MatchDesk({initial}) {
       <p>{tab==='overall'?'双场景取 30% 赛事分和 70% 日常分。缺少赛事分时采用日常分，缺少日常分时留空。':tab==='arena'?'赛事至少出场 30 局，胜率使用 Beta(10,10) 平滑，并核对胜负与禁选计数。':'日常采用本分段公布的原始胜率。样本量未公开，因此不计算胜率区间。'}</p>
       <button onClick={()=>setWeight(65)} disabled={weight===65}>恢复默认 65 / 35</button>
       <p className="md-desk-note">分路和搜索筛选保留全榜名次。<a href={historical}>查看历史独立分路模型 ↗</a></p></aside></div></section>
-    <ArchiveChart feed={feed}/>
+    <ArchiveChart feed={feed} year={archiveYear} setYear={setArchiveYear}/>
     <details className="md-method"><summary>评分公式、数据日期与更新记录</summary><p>每个场景至少 5 名有效英雄。平均秩分位与标准化值各占一半，标准化值为 clip(0.5 + Z/4, 0, 1)。禁选率为出场率加展示禁用率，仅对计算 Z 的禁选率进行 5% / 95% 缩尾。总分范围为 0–100。权重是描述性参数。</p>
     <p>赛事截止 {feed.eventEnd}，日常使用 {feed.day} 公告日期。两者可能跨版本。苏苏助手为第三方来源，尚无官方逐项对账。目录外玩法条目独立留档，不重复计分。缺失保留为空。</p>
     <p>按北京时间每日尝试更新。当轮所有校验通过后发布。逐局档案跟随上游修订，最后整理于 {feed.bpDate}。</p>
     <div className="md-doclinks"><a href="./current.json" download>下载本期数据及来源指纹 ↓</a><a href="https://github.com/Hanx-lucas/hok-metalab/actions/workflows/current.yml">更新记录 ↗</a><a href="./downloads/V2模型验证报告.md">跨届回测 ↗</a></div></details>
-    <footer className="md-footer"><b>HoK MetaLab</b><span>非官方研究作品 · 英雄美术 © 腾讯《王者荣耀》</span><a href="https://github.com/Hanx-lucas/hok-metalab">项目源码 ↗</a></footer>
+    <footer className="md-footer"><b>HoK MetaLab</b><span>非官方研究作品 · 城景、战旗与灯笼为 AI 插画 · 英雄头像 © 腾讯《王者荣耀》</span><a href="https://github.com/Hanx-lucas/hok-metalab">项目源码 ↗</a></footer>
     <Dialog expanded open={!!focus} onClose={()=>setSelected(null)} title={focus?focus.name+' · 评分依据':'评分依据'}>{focus&&<DataComponent id="current-hero-evidence" title="本期评分依据" queryId="edition" kind="custom" displayRows={[focus]} sourceRows={[focus]}>
       <div className="md-detail" data-reviewed-rows><div className="md-detail-head"><Face hero={focus}/><div><small>{title} / {focus.basis}</small><h3>{focus.name}</h3></div><b>{fmt(focus.score)}</b></div>
       {focus.score!=null&&<div className="md-factors">{[['实战 E',focus.E],['禁选 B',focus.B]].map(([label,n])=><div key={label}><span>{label}</span><Meter value={n}/><b>{fmt(n)}</b></div>)}</div>}

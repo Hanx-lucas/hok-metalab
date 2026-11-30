@@ -21,7 +21,7 @@ def current_snapshot(existing, build_status):
         "metricDefinitions": [{"label":"综合强度", "definition":"双场景 30% T + 70% D，仅日常 100% D，日常缺失留空。"}],
         "caveats": ["日常统计窗口和样本量未公开。BP档案、赛事和排位各自标注日期。"],
     }
-    return {"id": existing["id"], "title": "王者荣耀 · MetaLab", "surface": "dashboard",
+    return {"id": existing["id"], "title": "HoK MetaLab · 朱雀门夜报", "surface": "dashboard",
             "buildStatus": build_status, "status": "reviewed", "filters": [],
             "generatedAt": feed["day"] + "T00:00:00+08:00",
             "sourceSnapshotSha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -40,4 +40,3 @@ def include_current_files(destination):
         if source.resolve() != (destination/name).resolve():
             shutil.copy2(source, destination/name)
     shutil.copy2(ROOT / "data/current/feed.json", destination/"current.json")
-
