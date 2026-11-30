@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import zipfile
+from current_site import current_snapshot, include_current_files
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,9 +21,9 @@ def resolve_tools(node=None, plugin=None):
         script = Path(plugin)/"scripts/data-app.mjs"
     else:
         codex = Path(os.environ.get("CODEX_HOME", str(Path.home()/".codex")))
-        candidates = list((codex/"plugins/cache/openai-curated-remote/data-analytics").glob("*/scripts/data-app.mjs"))
+        candidates = list((codex/"plugins/cache/openai-curated-remote/data-analytics").glob("*/**/scripts/data-app.mjs"))
         def version(p):
-            return tuple(int(n) for n in p.parent.parent.name.split(".") if n.isdigit())
+            return tuple(int(n) for n in next((part for part in p.parts if part[:1].isdigit() and "." in part), "0").split(".") if n.isdigit())
         if not candidates:
             raise SystemExit("Data Analytics plugin is required for rebuilding. Ready-built offline HTML needs no plugin.")
         script = max(candidates,key=version)
@@ -40,6 +41,9 @@ def sync_snapshots(build_status='complete'):
         ("report-app","report",report_title)]:
         dest = ROOT/folder/"src/data.json"
         existing = json.loads(dest.read_text(encoding="utf-8"))
+        if surface == "dashboard":
+            dest.write_text(json.dumps(current_snapshot(existing, build_status), ensure_ascii=False), encoding="utf-8")
+            continue
         # Keep complete rows/fields for every query used by the surface; omit unused archives.
         names = ({'summary','model_release','model_contexts','model_rankings','daily_observations',
                   'coverage_audit','coverage_summary','daily_summary'} if surface == 'dashboard' else
@@ -72,19 +76,24 @@ def main():
     parser.add_argument('--updating',action='store_true',help='Preview unfinished edits without packaging a final ZIP')
     args=parser.parse_args()
     node, script=resolve_tools(args.node,args.data_plugin)
+    cli = [node]
+    if os.name == "nt":
+        cli += ["--require", str(ROOT/"scripts/windows-data-paths.cjs")]
+    cli.append(script)
     # One authored palette and shared seasonal evidence view for both surfaces.
     shutil.copy2(ROOT/'site/src/theme.css',ROOT/'report-app/src/theme.css')
     shutil.copytree(ROOT/'site/src/content/shared',ROOT/'report-app/src/content/shared',dirs_exist_ok=True)
     sync_snapshots('updating' if args.updating else 'complete')
     for folder in ["site","report-app"]:
         project=ROOT/folder
-        subprocess.run([node,script,"build","--project-dir",str(project),"--separate-data"],check=True)
+        subprocess.run([*cli,"build","--project-dir",str(project),"--separate-data"],check=True)
         export=project/".data-app-offline/exports/index.html"
-        subprocess.run([node,script,"export-offline","--project-dir",str(project),"--output",str(export)],check=True)
+        subprocess.run([*cli,"export-offline","--project-dir",str(project),"--output",str(export)],check=True)
     web=ROOT/"site/dist"
     shutil.copy2(ROOT/"site/.data-app-offline/exports/index.html",web/"portable.html")
     shutil.copytree(ROOT/"report-app/dist",web/"reports",dirs_exist_ok=True)
     downloads(web/"downloads")
+    include_current_files(web)
     if args.updating:
         print(f'Updating preview: {web}')
         return
@@ -93,8 +102,24 @@ def main():
     shutil.copy2(ROOT/"site/.data-app-offline/exports/index.html",portable/"index.html")
     shutil.copy2(ROOT/"report-app/.data-app-offline/exports/index.html",portable/"reports/index.html")
     downloads(portable/"downloads")
+    # Export the frozen archive through the same verified offline exporter.
+    archived = ROOT/"output/archive-export"
+    (archived/"dist").mkdir(parents=True,exist_ok=True)
+    archive_build = ROOT/"scripts/v2-build.json"
+    old = json.loads(archive_build.read_bytes())
+    for filename, source in [("index.html", web/"archive.html"),
+                             (old["snapshot"]["path"], web/old["snapshot"]["path"]),
+                             ("data-app-build.json", archive_build)]:
+        shutil.copy2(source, archived/"dist"/filename)
+    offline_archive = archived/".data-app-offline/exports/archive.html"
+    subprocess.run([*cli,"export-offline","--project-dir",str(archived),"--output",str(offline_archive)],check=True)
+    shutil.copy2(offline_archive,portable/"archive.html")
+    shutil.copy2(ROOT/"data/current/feed.json",portable/"current.json")
+    obsolete=portable/old["snapshot"]["path"]
+    if obsolete.is_file():
+        obsolete.unlink()
     shutil.copytree(ROOT/"output/figures",portable/"figures",dirs_exist_ok=True)
-    (portable/"README.txt").write_text("HoK MetaLab 便携作品集\n\n三维榜单：综合强度、赛事强度、日常游戏强度。各含Top10、分路Top5、完整搜索总榜与英雄详情，以及评分贡献瀑布图、表现散点图、分段热力图和历届赛事折线图；V2为通过功能验证的试验默认模型，V1保留对照。综合双有效30%T/70%D，缺有效赛事时100%D同榜并明确依据，日常缺失留空。\n双击 index.html 即可离线探索；报告、PDF、CSV与项目说明均在文件夹内。\n数据来自带日期的公开快照；构建时间不代表数据统计日期，不会自动刷新。\n请完整复制文件夹。需要联网公开部署时请使用项目 site/dist 目录。\n已补充苏苏助手公开日常样本（当前四档、四英雄历史），尚未官方对账；营地官方授权仍待核验，原手工记录单独标记。\n",encoding="utf-8")
+    (portable/"README.txt").write_text("HoK MetaLab 峡谷研究台\n双击 index.html 查看随包保存的本期排名，archive.html 为 V1/V2 历史实验室。reports/index.html 为跨届回测报告。在线版每日尝试刷新，离线包使用构建时的数据。\n",encoding="utf-8")
     archive=ROOT/"output/HoK-MetaLab-作品集.zip"
     with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as z:
         for file in sorted(portable.rglob("*")):

@@ -1,6 +1,7 @@
 """Prepare a reviewed, allow-listed GitHub Pages repository; never push automatically."""
 from pathlib import Path
 import hashlib,json,shutil,re
+from current_site import include_current_files, V2_SNAPSHOT
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'output/github-pages-repository'
 DOCS=['V2模型验证报告.md','数据来源与历史扩展审计.md','强度榜计算标准.md','GitHub公开部署.md','项目说明与面试指南.md','数据字典.md','研究报告.md','替代数据源核验.md','技能与开源参考.md','验收记录.md']
@@ -24,9 +25,10 @@ def app(source,target):
     # Delete only old generated snapshot files in this specific publication folder.
     for old in (OUT/target).glob('snapshot.*.json'):
         assert old.resolve().is_relative_to(OUT.resolve())
-        if old.name!=manifest['snapshot']['path']:old.unlink()
+        if old.name != manifest['snapshot']['path'] and old.name != f'snapshot.{V2_SNAPSHOT}.json':old.unlink()
 
 OUT.mkdir(parents=True,exist_ok=True)
+include_current_files(OUT/'docs')
 app(ROOT/'site/dist','docs')
 app(ROOT/'report-app/dist','docs/reports')
 (OUT/'docs/.nojekyll').write_text('',encoding='utf-8')
@@ -46,11 +48,14 @@ for name in ['v2-validation-gate.json','model-upgrade-results.json']:
     copy(ROOT/'output/qa'/name,Path('research/validation')/name)
 for name in ['run.py','requirements.txt','requirements-lock.txt']:
     copy(ROOT/name,name)
-for name in ['validate_v2.py','write_v2_docs.py','model_upgrade_qa.cjs','prepare_daily_sources.py','configure_camp.py','prepare_hero_art.py','stage_github_pages.py','build_web.py','serve_portfolio.ps1','strength_board_qa.cjs','strength_analysis_qa.cjs']:
+for name in ['v2-build.json','current_qa.cjs','refresh_current.py','current_site.py','windows-data-paths.cjs','validate_v2.py','write_v2_docs.py','model_upgrade_qa.cjs','prepare_daily_sources.py','configure_camp.py','prepare_hero_art.py','stage_github_pages.py','build_web.py','serve_portfolio.ps1','strength_board_qa.cjs','strength_analysis_qa.cjs']:
     copy(ROOT/'scripts'/name,Path('scripts')/name)
 for p in (ROOT/'data/raw').glob('*.json'):
     if p.name.startswith(('heroes.','leagues.','league_')):copy(p,p.relative_to(ROOT))
 for p in (ROOT/'data/raw/alternative').glob('susu_*.json'):copy(p,p.relative_to(ROOT))
+for p in (ROOT/'data/current').rglob('*.json'):
+    copy(p,p.relative_to(ROOT))
+copy(ROOT/'.github/workflows/current.yml','.github/workflows/current.yml')
 copy(ROOT/'data/reviewed_snapshot.json','data/reviewed_snapshot.json')
 for p in (ROOT/'data/processed').glob('*'):
     if p.is_file() and p.suffix in ['.csv','.json','.sqlite'] and not p.name.startswith('camp'):
@@ -62,7 +67,7 @@ for folder in ['site','report-app']:
 # Keep references to third-party design guidance with its original license.
 for name in ['frontend_design_skill.txt','frontend_design_license.txt','frontend_skill_repo.json']:
     copy(ROOT/'research'/name,Path('research')/name)
-copy(ROOT/'output/qa/strength-board-desktop.png','assets/preview.png')
+copy(ROOT/'output/qa/current-desktop.png','assets/preview.png')
 (OUT/'.gitattributes').write_text('* -text\n',encoding='utf-8')
 (OUT/'.gitignore').write_text('.venv/\n.deps/\n__pycache__/\n*.pyc\nprivate/\n.env*\noutput/\n**/.data-app-offline/\nnode_modules/\n*.log\n',encoding='utf-8')
 # Publish the current author README, with repository-relative documentation links.

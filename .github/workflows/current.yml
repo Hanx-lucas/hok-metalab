@@ -1,0 +1,46 @@
+name: Refresh current hero rankings
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/current.yml"
+      - "scripts/refresh_current.py"
+  schedule:
+    - cron: "45 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: current-edition
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.5.3 pandas==3.0.1
+      - name: Collect and validate public sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/refresh_current.py
+          python scripts/refresh_current.py --offline
+          python -m unittest discover -s tests -p test_current_feed.py
+          cp data/current/feed.json docs/current.json
+      - name: Publish validated edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/current docs/current.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh verified public hero data"
+            git push origin HEAD:main
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -2008,5 +2008,20 @@
       662
     ],
     "bytes": 112492
+  },
+  {
+    "key": "splash-531",
+    "url": "https://game.gtimg.cn/images/yxzj/img201606/skin/hero-info/531/531-bigskin-1.jpg",
+    "source_page": "https://pvp.qq.com/web201605/herodetail/531.shtml",
+    "provider": "Tencent / 王者荣耀官方美术",
+    "retrieved_at": "2026-11-30T15:19:09.690711+00:00",
+    "http_status": 200,
+    "original_sha256": "3431a26d760ae0de0ba54893d6e3ad8f00bb896aee480aa661785764125897a7",
+    "asset_sha256": "bfa7cc70f20d12768fc71d855c08e1ea848cdfbcdf9c1f057fd721006d24e731",
+    "dimensions": [
+      1600,
+      667
+    ],
+    "bytes": 85444
   }
 ]

@@ -1,1 +1,1 @@
-export { DashboardContent } from './StrengthBoard.jsx';
+export {DashboardContent} from './MatchDesk.jsx';

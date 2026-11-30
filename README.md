@@ -2,9 +2,19 @@
 
 [公开作品集](https://hanx-lucas.github.io/hok-metalab/) · [GitHub源码](https://github.com/Hanx-lucas/hok-metalab) · [网页报告](https://hanx-lucas.github.io/hok-metalab/reports/index.html)
 
-作者：Lucas。沿用原Python数据管线与React游戏主题的升级项目。V2升级分支已通过PR #1合并到main并部署至GitHub Pages；当前线上使用新版。
+作者：Lucas。沿用原Python数据管线与React游戏主题的升级项目。历史 V2 研究来自 PR #1。
 
-## 评分与交互
+## 峡谷研究台 · 本期版
+
+首页提供当期综合、职业赛事、日常排位三个榜单，显示英雄评分的依据、样本门槛和未评分原因。搜索和分路筛选保留全榜名次。可以切换 E/B 散点分布、调整权重、查看单英雄在 55/65/75% 实战权重下的名次，并按年份查询职业小局的完整 BP 覆盖和蓝红方胜场。
+
+职业榜从腾讯目录选择最新已结束 KPL 赛事，日常榜读取苏苏助手四档公开排行。两端沿用 score_pool 和独立 BP 审计。分路独立重算、V1 对照和跨届回测见[历史模型实验室](https://hanx-lucas.github.io/hok-metalab/archive.html?view=1&tab=overall)。逐局档案采用 [Fire-Phoenixs 整理的 KPL BP 数据](https://github.com/Fire-Phoenixs/kpl-bp-dataset)，按提交固定版本，并复核每届阵营胜场和完整局数。数据权利归腾讯 / 赛事方，整理结构采用 CC BY-NC 4.0。
+
+GitHub Actions 每日北京时间 13:45 尝试刷新，支持手动触发。所有必需输入经口径校验、原始响应哈希核验及离线复算后，写入 current.json 并请求 Pages 构建。失败时保留上次通过的版本。三类来源在网站分别展示实际观测日期，具体时间受上游发布和 GitHub 调度影响。
+
+复算本期数据可运行 `python scripts/refresh_current.py --offline`。在线刷新使用 `python scripts/refresh_current.py`。[本期源数据与回执](https://github.com/Hanx-lucas/hok-metalab/tree/main/data/current) · [更新记录](https://github.com/Hanx-lucas/hok-metalab/actions/workflows/current.yml)
+
+## 历史 V1/V2 实验室 · 评分与交互
 
 - 保留V1原分位T/D与原始派生档案；新增V2试验模型，通过精确输入/代码指纹下的功能验证后默认启用。
 - V2实战E（胜率）与BP优先级B（审计后的Pick+Ban）分别采用50%平均并列秩分位＋50%Z-score映射。BP仅对Z使用本池5/95%缩尾；总榜65%E/35%B，分路独立统计池与65/70/70/60/60%的试验E权重，不跨路排序。
@@ -52,6 +62,6 @@ python scripts/stage_github_pages.py
 
 ## 发布与归属
 
-main的/docs为GitHub Pages目录；V2已于2026-10-12上线，公开网址52项交互检查通过。后续升级仍需完成数据、模型、文档和网页验收后再合并发布；不能仅手改显示JSON或上传HTML而遗漏snapshot及data-app-build.json。网站展示构建快照，不自动刷新。最终验收与限制见[验收记录](docs/downloads/验收记录.md)。
+main的/docs为GitHub Pages目录；V2已于2026-10-12上线，公开网址52项交互检查通过。后续升级仍需完成数据、模型、文档和网页验收后再合并发布；不能仅手改显示JSON或上传HTML而遗漏snapshot及data-app-build.json。历史实验室展示冻结快照。本期榜的更新机制见上文。最终验收与限制见[验收记录](docs/downloads/验收记录.md)。
 
 英雄头像与赵云原画版权归腾讯《王者荣耀》，用于非商业作品集，来源与hash保留美术清单。日常来源[苏苏助手](https://pvp.91m.top/ranking)，声明与历史API限制见来源审计。前端设计参考Anthropic frontend-design，文本与许可证保留research；各依赖归其作者，见[技能与开源参考](docs/downloads/技能与开源参考.md)。

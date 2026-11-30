@@ -1,0 +1,57 @@
+{
+  "heroes": {
+    "url": "https://pvp.qq.com/web201605/js/herolist.json",
+    "sha256": "390853068d338c4a7001f7e0c00e8335f2a430b0cb66bccfab5f53e8d9a5eedc",
+    "method": "GET"
+  },
+  "leagues": {
+    "url": "https://prod.comp.smoba.qq.com/leaguesite/leagues/open",
+    "sha256": "c90376c25ca8dc52e7122f8173d9622b663f632dc2dd97c92e31932ad28b0868",
+    "method": "GET"
+  },
+  "arena": {
+    "url": "https://prod.comp.smoba.qq.com/leaguesite/league/hero/settle_list/open?league_id=20260004",
+    "sha256": "ac2f31ce85c1a1b98f13df1c52cddf782db253170a953500bf32cf241f14ce21",
+    "method": "GET"
+  },
+  "daily_info": {
+    "url": "https://api.91m.top/hero/app?type=getAppInfo&gameType=wzry",
+    "sha256": "14efc6bb9c313748c04e808512340144c73a3ffa1ed1d817b2257db840fee4fc",
+    "method": "POST"
+  },
+  "daily_0": {
+    "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=0&gameType=wzry",
+    "sha256": "7fcef91b7d00544232ee68134098966a5ee7685c14620e7c0040a56b4a93dfdf",
+    "method": "POST"
+  },
+  "daily_3": {
+    "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=3&gameType=wzry",
+    "sha256": "1edd56ac4eee805b77ffa2152ff4ff02fe418d7314bff64181005c5210ada58e",
+    "method": "POST"
+  },
+  "daily_4": {
+    "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=4&gameType=wzry",
+    "sha256": "87f1d27aced975bc9cc774f093f2f6c01d4421a879e3a7fde76862fcd7d88b88",
+    "method": "POST"
+  },
+  "daily_5": {
+    "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=5&gameType=wzry",
+    "sha256": "23d1cdb78bab48dc228c8bb1af62f6aa771f9af241930de692879ff5f9b8066f",
+    "method": "POST"
+  },
+  "bp_version": {
+    "url": "https://api.github.com/repos/Fire-Phoenixs/kpl-bp-dataset/commits/main",
+    "sha256": "3540d0235ca8f8bbbdf6ec2f2549baa13848d4417a0a28960dfc6fa942ac001f",
+    "method": "GET"
+  },
+  "bp_stats": {
+    "url": "https://api.github.com/repos/Fire-Phoenixs/kpl-bp-dataset/contents/data/stats/summary.json?ref=afc9ac64d38ef46125eea9866896de202fc44c8e",
+    "sha256": "af2d7e244a50468afc2e7e6b79364ef02558cec85f4bcbf83cad4e4508019421",
+    "method": "GET"
+  },
+  "bp_events": {
+    "url": "https://api.github.com/repos/Fire-Phoenixs/kpl-bp-dataset/contents/data/leagues.json?ref=afc9ac64d38ef46125eea9866896de202fc44c8e",
+    "sha256": "b8a576db2f24b6c22109f6370fb633eb231a4c8aecd67ceb794f06b432e88edb",
+    "method": "GET"
+  }
+}
