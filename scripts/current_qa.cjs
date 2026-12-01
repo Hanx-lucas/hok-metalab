@@ -49,7 +49,22 @@ const dir = path.resolve(__dirname,'../output/qa');
     const scores=page.locator('.ng-scores>button');
     assert.deepEqual(await scores.locator('strong').allTextContents(),expected('overall').slice(0,5).map(r=>r.name));
     await page.evaluate(()=>document.fonts.ready);
+    async function verifyEdges() {
+      const geometry=await page.locator('.ng-scene').evaluate(el=>{
+        const bounds=el.getBoundingClientRect();
+        const frame=document.body.getBoundingClientRect();
+        return {left:bounds.left,right:bounds.right,width:frame.width};
+      });
+      assert(Math.abs(geometry.left)<1 && Math.abs(geometry.right-geometry.width)<1, 'scene must reach both viewport edges: '+JSON.stringify(geometry));
+    }
+    await verifyEdges();
+    const naturalSizes=await page.locator('.ng-city,.ng-flag-art,.ng-lamp-body img').evaluateAll(images=>images.map(img=>img.naturalWidth));
+    assert(naturalSizes[0]>=2000 && naturalSizes[1]>=1500 && naturalSizes[2]>=600);
     await page.screenshot({animations:'disabled',path:path.join(dir,'current-desktop.png')});
+    const stage=await page.locator('.ng-scene').boundingBox();
+    await page.mouse.move(stage.x+stage.width*.8,stage.y+stage.height*.4);
+    await page.waitForFunction(()=>parseFloat(document.querySelector('.ng-scene').style.getPropertyValue('--ng-look-x'))>.3);
+    assert.notEqual(await page.locator('.ng-camera').evaluate(el=>getComputedStyle(el).transform),await page.locator('.ng-flag-depth').evaluate(el=>getComputedStyle(el).transform));
     await page.getByRole('button',{name:'Ⅱ 暂停动效'}).click();
     assert.equal(await page.locator('.ng-scene').getAttribute('data-moving'),'no');
     await page.getByRole('button',{name:'▷ 开启动效'}).click();
@@ -90,8 +105,9 @@ const dir = path.resolve(__dirname,'../output/qa');
     }
     await page.getByLabel('排位分段').selectOption('巅峰千强');
     await page.locator('.md-row').first().click(); assert((await page.locator('.md-detail').innerText()).includes('巅峰千强'));await page.keyboard.press('Escape');
-    for(const width of [390,320,768,1024]){
+    for(const width of [390,320,768,1024,1920,2560]){
       await page.setViewportSize({width,height:844});await page.goto(base+'?view=1&tab=overall');await verify('overall');
+      await verifyEdges();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);
       if(width<=390){
         for(const lamp of await lamps.all()){
@@ -107,9 +123,22 @@ const dir = path.resolve(__dirname,'../output/qa');
     }
     await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'}); await page.goto(base+'?view=1&tab=overall'); await verify('overall');
     assert.equal(await page.locator('.ng-scene').getAttribute('data-moving'),'no');
-    assert.equal(await page.locator('.ng-lamp-silk').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+    assert.equal(await page.locator('.ng-lamp-body').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+    await page.mouse.move(780,300);
+    assert.equal(await page.locator('.ng-scene').evaluate(el=>el.style.getPropertyValue('--ng-look-x')),'');
+    const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+    try {
+      const touch=await phone.newPage();
+      touch.on('pageerror',e=>errors.push(e.message));
+      await touch.goto(base+'?view=1&tab=overall');
+      await touch.locator('.ng-lamp-button').first().tap();
+      assert.equal(await touch.getByLabel('赛事年份').inputValue(),years[0]);
+      assert(await touch.locator('.ng-dispatch').isVisible());
+      assert.equal(await touch.locator('.ng-scene').evaluate(el=>el.style.getPropertyValue('--ng-look-x')),'');
+      await touch.locator('.ng-scores button').first().tap(); await touch.getByRole('dialog').waitFor();
+    } finally {await phone.close();}
     await page.goto(base+'archive.html?view=1&tab=overall');await page.locator('.sb-hero-tile').first().waitFor({timeout:60000});
     await page.goto(base+'reports/index.html?view=1');await page.locator('.hok-research').waitFor({timeout:60000});
-    assert.deepEqual(errors,[]);console.log('PASS: lantern dispatch and year sync, independent current scores, interactive top five, tab URLs, keyboard, pause, reduced motion, scores, factors, filters, BP archive, four widths, historical board and report',base);
+    assert.deepEqual(errors,[]);console.log('PASS: full-bleed 320–2560px, high-resolution layers, pointer parallax, 2x touch, pause, reduced motion, keyboard, year sync, ranks, tab URLs, filters, BP archive, historical board and report',base);
   } finally {await browser.close();server?.close();}
 })().catch(e=>{console.error(e);server?.close();process.exitCode=1;});

@@ -119,7 +119,8 @@ function MatchDesk({initial}) {
   const title=tab==='arena'?'赛事强度榜':tab==='rank'?'日常强度榜':'英雄强度榜';
   const historical='./archive.html?view=1&tab='+tab;
   useEffect(()=>{setLimit(10);setSelected(null)},[tab,lane,term,paired,segment]);
-  return <article className="matchdesk">
+  return <article className="matchdesk" data-dashboard-layout="full-width">
+    <div className="ng-front">
     <NightGate feed={feed} year={archiveYear} onYear={setArchiveYear} motion={motion}/>
     <section className="ng-ribbon" aria-label="本期英雄快报"><div className="ng-ribbon-head">
       <h2>{tab==='overall'?segment+'综合榜':title}</h2>
@@ -129,7 +130,8 @@ function MatchDesk({initial}) {
       <a href="#current-ranking">完整排名 ↓</a>
     </div><DataComponent id={'current-leaders-'+tab} queryId="edition" kind="custom" title="本期英雄前五" displayRows={leaders} sourceRows={filtered} showHeading={false} showActions={false}>
       <ScoreStrip rows={leaders} onHero={setSelected} Face={Face} motion={motion}/>
-    </DataComponent></section>
+    </DataComponent></section></div>
+    <div className="md-reading">
     {fallback&&<p role="status" className="md-source">更新文件未能载入，当前显示随站发布的 {feed.day} 版本。</p>}
     <section id="current-ranking" className="md-board"><div className="md-section-head"><div><span className="md-kicker">HERO RANKINGS</span><h2>{title}</h2></div><a href="./reports/index.html?view=1">赛事研究报告 ↗</a></div>
     <div className="md-filters">
@@ -163,6 +165,7 @@ function MatchDesk({initial}) {
     <p>按北京时间每日尝试更新。当轮所有校验通过后发布。逐局档案跟随上游修订，最后整理于 {feed.bpDate}。</p>
     <div className="md-doclinks"><a href="./current.json" download>下载本期数据及来源指纹 ↓</a><a href="https://github.com/Hanx-lucas/hok-metalab/actions/workflows/current.yml">更新记录 ↗</a><a href="./downloads/V2模型验证报告.md">跨届回测 ↗</a></div></details>
     <footer className="md-footer"><b>HoK MetaLab</b><span>非官方研究作品 · 城景、战旗与灯笼为 AI 插画 · 英雄头像 © 腾讯《王者荣耀》</span><a href="https://github.com/Hanx-lucas/hok-metalab">项目源码 ↗</a></footer>
+    </div>
     <Dialog expanded open={!!focus} onClose={()=>setSelected(null)} title={focus?focus.name+' · 评分依据':'评分依据'}>{focus&&<DataComponent id="current-hero-evidence" title="本期评分依据" queryId="edition" kind="custom" displayRows={[focus]} sourceRows={[focus]}>
       <div className="md-detail" data-reviewed-rows><div className="md-detail-head"><Face hero={focus}/><div><small>{title} / {focus.basis}</small><h3>{focus.name}</h3></div><b>{fmt(focus.score)}</b></div>
       {focus.score!=null&&<div className="md-factors">{[['实战 E',focus.E],['禁选 B',focus.B]].map(([label,n])=><div key={label}><span>{label}</span><Meter value={n}/><b>{fmt(n)}</b></div>)}</div>}

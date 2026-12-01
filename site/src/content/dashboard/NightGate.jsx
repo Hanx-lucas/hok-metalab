@@ -59,6 +59,40 @@ export function NightGate({feed, year, onYear, motion}) {
     observer.observe(root.current);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    if (!motion.enabled || !inView) return;
+    const node = root.current;
+    const media = gsap.matchMedia();
+    media.add('(hover: hover) and (pointer: fine)', attachDepth);
+    return () => media.revert();
+
+    function attachDepth() {
+      const pose = {x:0,y:0};
+      function paint() {
+        node.style.setProperty('--ng-look-x', pose.x.toFixed(4));
+        node.style.setProperty('--ng-look-y', pose.y.toFixed(4));
+      }
+      const glide = {duration:.58,ease:'power3.out',onUpdate:paint};
+      const panX = gsap.quickTo(pose, 'x', glide);
+      const panY = gsap.quickTo(pose, 'y', glide);
+      function center(e) { if(e.pointerType !== 'touch') {panX(0); panY(0);} }
+      function track(e) {
+        if (e.pointerType === 'touch') return;
+        const rect = node.getBoundingClientRect();
+        panX(2 * (e.clientX - rect.left) / rect.width - 1);
+        panY(2 * (e.clientY - rect.top) / rect.height - 1);
+      }
+      node.addEventListener('pointermove', track, {passive:true});
+      node.addEventListener('pointerleave', center);
+      return () => {
+        node.removeEventListener('pointermove', track);
+        node.removeEventListener('pointerleave', center);
+        gsap.killTweensOf(pose);
+        node.style.removeProperty('--ng-look-x');
+        node.style.removeProperty('--ng-look-y');
+      };
+    }
+  }, [motion.enabled, inView]);
   useLayoutEffect(() => {
     if (!motion.enabled) return;
     const ctx = gsap.context(() => {
@@ -96,7 +130,7 @@ export function NightGate({feed, year, onYear, motion}) {
   }
   const active = year === '全部年份' ? null : edition.year;
   return <header className="ng-scene" ref={root} data-moving={motion.enabled && inView ? 'yes' : 'no'}>
-    <img className="ng-city" src={city} alt="" fetchPriority="high"/>
+    <div className="ng-camera" aria-hidden="true"><img className="ng-city" src={city} alt="" fetchPriority="high"/></div>
     <div className="ng-shade" aria-hidden="true"/>
     <div className="ng-title">
       <div className="ng-imprint" lang="en"><i/> HoK <b>MetaLab</b></div>
@@ -105,7 +139,7 @@ export function NightGate({feed, year, onYear, motion}) {
       <time dateTime={feed.day}>{feed.day.replaceAll('-','.')}</time>
     </div>
     <div className="ng-flag-pivot"><div className="ng-flag-cloth">
-      <img src={flag} className="ng-flag-art" alt="李信朱红战旗"/>
+      <div className="ng-flag-depth"><img src={flag} className="ng-flag-art" alt="李信朱红战旗"/></div>
       {opened && active ? <section key={year} ref={flagFace} className="ng-dispatch" aria-label={year+'年赛事战报'} onKeyDown={e=>{if(e.key==='Escape')closeDispatch()}}>
         <span>{year} 年 · 赛事战报</span>
         <h2>{edition.event}</h2>
@@ -120,7 +154,7 @@ export function NightGate({feed, year, onYear, motion}) {
         <div className="ng-lamps">{editions.map((e,i) => <button key={e.year} type="button" className="ng-lamp-button"
           aria-pressed={active===e.year} aria-label={e.year+'年赛事灯'} onClick={()=>choose(e.year)} onKeyDown={ev=>moveFocus(ev,i)}>
           <span className="ng-lamp-wire"/><span className="ng-lamp-silk" style={{animationDelay:(-.78*i)+'s'}}>
-            <img src={lantern} alt=""/><span className="ng-lamp-label"><b>{e.year}</b>{active===e.year&&<em>{e.lampName}</em>}</span>
+            <span className="ng-lamp-body"><img src={lantern} alt=""/></span><span className="ng-lamp-label"><b>{e.year}</b>{active===e.year&&<em>{e.lampName}</em>}</span>
           </span></button>)}</div>
       </ClickSpark>
     </div>

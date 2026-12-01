@@ -3,8 +3,6 @@ main.page[data-data-app-content="dashboard"] {
   --data-app-layout-gutter: var(--data-app-dashboard-gutter);
   --dashboard-panel-gap: var(--data-card-gap);
   --dashboard-visualization-height: 320px;
-  max-width: calc(var(--data-app-content-width) + 2 * var(--data-app-layout-gutter));
-  margin: 0 auto;
 }
 
 :is(.forecast-value, .scenario-value) {
