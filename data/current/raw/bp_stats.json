@@ -10,7 +10,7 @@
    "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id={battle_id}"
   ],
   "page": "https://pvp.qq.com/matchdata/schedule.html?league_id={league_id}",
-  "rights": "赛事与对局数据的著作权归腾讯/王者荣耀赛事方所有；本仓库仅为研究、分析与开发用途的整理结果，非官方、非商业。"
+  "rights": "赛事与对局数据的著作权归腾讯及 KPL 官方（王者荣耀赛事方）所有；本仓库原创代码与文档采用 MITNC-1.0，data/ 数据不在该许可范围内。"
  },
  "coverage": {
   "leagues": 33,
