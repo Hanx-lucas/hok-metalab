@@ -6,37 +6,37 @@
   },
   "leagues": {
     "url": "https://prod.comp.smoba.qq.com/leaguesite/leagues/open",
-    "sha256": "a3de2fe787fdeceebe5a31d9fef9994b17cf31bfb88fef0aea7321e64608cf9a",
+    "sha256": "153289d75aac17895fee4b92b5c7a455b12ad2682f9cacf0952aebfdc5fd6031",
     "method": "GET"
   },
   "arena": {
     "url": "https://prod.comp.smoba.qq.com/leaguesite/league/hero/settle_list/open?league_id=20260004",
-    "sha256": "66aff50e010b3a4100a93a4b76ae902c28a2c7074bf0e49a725e8d6bfcfbc331",
+    "sha256": "6e4523f5df2289c05a9a4932b13c33e0102979c94a98fd8e4ce9b0dc2104d17c",
     "method": "GET"
   },
   "daily_info": {
     "url": "https://api.91m.top/hero/app?type=getAppInfo&gameType=wzry",
-    "sha256": "7f563228947e521f05bfbcb22acaaa7b8c0b92fb27c53d8d519e66f75096875a",
+    "sha256": "666e2b941ffda20279eb52c49557db93bb093d85b201adb383aedfe2bf3db692",
     "method": "POST"
   },
   "daily_0": {
     "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=0&gameType=wzry",
-    "sha256": "af9ac0b30f1400f8979d43d11453af8b5c7f9aa42b1964815944ec96b758792d",
+    "sha256": "8bf97c86c4e7b81997b19acfac4db569d849817139a2e64081aeaf8d79bd3534",
     "method": "POST"
   },
   "daily_3": {
     "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=3&gameType=wzry",
-    "sha256": "2c48938dda3a70ff0ea41972f915bed260dfbc948011552096afd0d6d875c732",
+    "sha256": "24689162498b46ae7c2731006ed50d1abbf59abbd7ad56294d4a7fe912e24203",
     "method": "POST"
   },
   "daily_4": {
     "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=4&gameType=wzry",
-    "sha256": "d978d7e2b65920e1725237809dc56ea42d26ee1a69839faaa6f61b1c486876d8",
+    "sha256": "537502f73735bae1c7c3a1973446c2ca7926f0da62bae7932626674d8d19eec5",
     "method": "POST"
   },
   "daily_5": {
     "url": "https://api.91m.top/hero/app?type=getRanking&aid=0&bid=0&cid=0&did=5&gameType=wzry",
-    "sha256": "931e14dfe642fe1c7a133bfebcc80436ea38953c5263248f5a3d9b36ab7244c1",
+    "sha256": "6d274d35e544278a4d5a248f23ecae5fbec9f241378597ad92a61bd2e3028e5a",
     "method": "POST"
   },
   "bp_version": {
